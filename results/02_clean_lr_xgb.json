@@ -1,0 +1,320 @@
+{
+  "experiment": "02_clean_lr_xgb",
+  "generated": "2026-12-07 14:59:52",
+  "models_run": [
+    "lr",
+    "xgb"
+  ],
+  "main_seed": 1337,
+  "seeds": [
+    1337
+  ],
+  "main": {
+    "split_sizes": [
+      164901,
+      36103,
+      34354
+    ],
+    "hard_phishing_n": 145,
+    "models": {
+      "Template rule": {
+        "accuracy": 0.9958,
+        "f1": 0.9948,
+        "phish_recall": 0.9897,
+        "benign_acc": 1.0,
+        "n": 34354,
+        "hard_phish_recall": 0.0,
+        "accuracy_ci": [
+          0.9951,
+          0.9964
+        ],
+        "f1_ci": [
+          0.994,
+          0.9956
+        ],
+        "hard_phish_recall_ci": [
+          0.0,
+          0.0258
+        ]
+      },
+      "LR original URL": {
+        "accuracy": 0.9957,
+        "f1": 0.9947,
+        "phish_recall": 0.9895,
+        "benign_acc": 1.0,
+        "n": 34354,
+        "auroc": 0.9988,
+        "hard_phish_recall": 0.2966,
+        "accuracy_ci": [
+          0.995,
+          0.9964
+        ],
+        "f1_ci": [
+          0.9939,
+          0.9956
+        ],
+        "auroc_ci": [
+          0.9984,
+          0.9992
+        ],
+        "hard_phish_recall_ci": [
+          0.2282,
+          0.3754
+        ]
+      },
+      "LR host-only": {
+        "accuracy": 0.8647,
+        "f1": 0.8147,
+        "phish_recall": 0.7254,
+        "benign_acc": 0.9615,
+        "n": 34354,
+        "auroc": 0.916,
+        "hard_phish_recall": 0.6966,
+        "accuracy_ci": [
+          0.8609,
+          0.8681
+        ],
+        "f1_ci": [
+          0.8093,
+          0.8199
+        ],
+        "auroc_ci": [
+          0.9129,
+          0.9192
+        ],
+        "hard_phish_recall_ci": [
+          0.6174,
+          0.7655
+        ]
+      },
+      "XGBoost original URL": {
+        "accuracy": 0.9971,
+        "f1": 0.9964,
+        "phish_recall": 0.9931,
+        "benign_acc": 0.9999,
+        "n": 34354,
+        "auroc": 0.9989,
+        "hard_phish_recall": 0.5103,
+        "accuracy_ci": [
+          0.9965,
+          0.9977
+        ],
+        "f1_ci": [
+          0.9957,
+          0.9971
+        ],
+        "auroc_ci": [
+          0.9986,
+          0.9993
+        ],
+        "hard_phish_recall_ci": [
+          0.4298,
+          0.5904
+        ]
+      },
+      "XGBoost host-only": {
+        "accuracy": 0.8412,
+        "f1": 0.7683,
+        "phish_recall": 0.6422,
+        "benign_acc": 0.9795,
+        "n": 34354,
+        "auroc": 0.8926,
+        "hard_phish_recall": 0.5724,
+        "accuracy_ci": [
+          0.8374,
+          0.8451
+        ],
+        "f1_ci": [
+          0.7628,
+          0.7742
+        ],
+        "auroc_ci": [
+          0.8891,
+          0.8962
+        ],
+        "hard_phish_recall_ci": [
+          0.491,
+          0.65
+        ]
+      }
+    },
+    "mcnemar": {
+      "Template rule vs LR original URL": {
+        "a_right_b_wrong": 46,
+        "a_wrong_b_right": 43,
+        "p_value": 0.8322577540225791
+      },
+      "Template rule vs LR host-only": {
+        "a_right_b_wrong": 4605,
+        "a_wrong_b_right": 101,
+        "p_value": 0.0
+      },
+      "Template rule vs XGBoost original URL": {
+        "a_right_b_wrong": 29,
+        "a_wrong_b_right": 74,
+        "p_value": 1.0705258229134963e-05
+      },
+      "Template rule vs XGBoost host-only": {
+        "a_right_b_wrong": 5394,
+        "a_wrong_b_right": 83,
+        "p_value": 0.0
+      }
+    }
+  },
+  "across_seeds": {
+    "Template rule": {
+      "accuracy": {
+        "mean": 0.9958,
+        "sd": 0.0
+      },
+      "f1": {
+        "mean": 0.9948,
+        "sd": 0.0
+      },
+      "phish_recall": {
+        "mean": 0.9897,
+        "sd": 0.0
+      },
+      "benign_acc": {
+        "mean": 1.0,
+        "sd": 0.0
+      },
+      "hard_phish_recall": {
+        "mean": 0.0,
+        "sd": 0.0
+      }
+    },
+    "LR original URL": {
+      "accuracy": {
+        "mean": 0.9957,
+        "sd": 0.0
+      },
+      "f1": {
+        "mean": 0.9947,
+        "sd": 0.0
+      },
+      "auroc": {
+        "mean": 0.9988,
+        "sd": 0.0
+      },
+      "phish_recall": {
+        "mean": 0.9895,
+        "sd": 0.0
+      },
+      "benign_acc": {
+        "mean": 1.0,
+        "sd": 0.0
+      },
+      "hard_phish_recall": {
+        "mean": 0.2966,
+        "sd": 0.0
+      }
+    },
+    "LR host-only": {
+      "accuracy": {
+        "mean": 0.8647,
+        "sd": 0.0
+      },
+      "f1": {
+        "mean": 0.8147,
+        "sd": 0.0
+      },
+      "auroc": {
+        "mean": 0.916,
+        "sd": 0.0
+      },
+      "phish_recall": {
+        "mean": 0.7254,
+        "sd": 0.0
+      },
+      "benign_acc": {
+        "mean": 0.9615,
+        "sd": 0.0
+      },
+      "hard_phish_recall": {
+        "mean": 0.6966,
+        "sd": 0.0
+      }
+    },
+    "XGBoost original URL": {
+      "accuracy": {
+        "mean": 0.9971,
+        "sd": 0.0
+      },
+      "f1": {
+        "mean": 0.9964,
+        "sd": 0.0
+      },
+      "auroc": {
+        "mean": 0.9989,
+        "sd": 0.0
+      },
+      "phish_recall": {
+        "mean": 0.9931,
+        "sd": 0.0
+      },
+      "benign_acc": {
+        "mean": 0.9999,
+        "sd": 0.0
+      },
+      "hard_phish_recall": {
+        "mean": 0.5103,
+        "sd": 0.0
+      }
+    },
+    "XGBoost host-only": {
+      "accuracy": {
+        "mean": 0.8412,
+        "sd": 0.0
+      },
+      "f1": {
+        "mean": 0.7683,
+        "sd": 0.0
+      },
+      "auroc": {
+        "mean": 0.8926,
+        "sd": 0.0
+      },
+      "phish_recall": {
+        "mean": 0.6422,
+        "sd": 0.0
+      },
+      "benign_acc": {
+        "mean": 0.9795,
+        "sd": 0.0
+      },
+      "hard_phish_recall": {
+        "mean": 0.5724,
+        "sd": 0.0
+      }
+    }
+  },
+  "per_seed": {
+    "1337": {
+      "Template rule": {
+        "accuracy": 0.9958,
+        "f1": 0.9948
+      },
+      "LR original URL": {
+        "accuracy": 0.9957,
+        "f1": 0.9947,
+        "auroc": 0.9988
+      },
+      "LR host-only": {
+        "accuracy": 0.8647,
+        "f1": 0.8147,
+        "auroc": 0.916
+      },
+      "XGBoost original URL": {
+        "accuracy": 0.9971,
+        "f1": 0.9964,
+        "auroc": 0.9989
+      },
+      "XGBoost host-only": {
+        "accuracy": 0.8412,
+        "f1": 0.7683,
+        "auroc": 0.8926
+      }
+    }
+  }
+}

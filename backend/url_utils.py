@@ -24,3 +24,11 @@ def normalize_frame(frame):
     frame = frame.copy()
     frame["URL"] = frame["URL"].map(normalize_url)
     return frame
+
+def host_only_frame(frame):
+    """Pipeline step for the template-neutral model: keep only the host,
+    with every 'www' label removed (same view as experiments/ and attacks.py)."""
+    from attacks import host_only
+    frame = frame.copy()
+    frame["URL"] = frame["URL"].map(host_only)
+    return frame

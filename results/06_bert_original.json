@@ -1,0 +1,148 @@
+{
+  "experiment": "06_bert_original",
+  "generated": "2026-12-07 23:12:29",
+  "view": "original",
+  "train_n": 164901,
+  "rows": [
+    {
+      "family": "clean",
+      "depth": 0,
+      "accuracy": 0.9984,
+      "f1": 0.998,
+      "phish_recall": 0.9961,
+      "benign_acc": 1.0,
+      "n": 34354
+    },
+    {
+      "family": "subdomain",
+      "depth": 1,
+      "identity": "preserving",
+      "accuracy": 0.9979,
+      "f1": 0.9975,
+      "phish_recall": 0.9965,
+      "benign_acc": 0.9989,
+      "n": 34354
+    },
+    {
+      "family": "subdomain",
+      "depth": 2,
+      "identity": "preserving",
+      "accuracy": 0.8255,
+      "f1": 0.8243,
+      "phish_recall": 0.9982,
+      "benign_acc": 0.7055,
+      "n": 34354
+    },
+    {
+      "family": "subdomain",
+      "depth": 3,
+      "identity": "preserving",
+      "accuracy": 0.508,
+      "f1": 0.625,
+      "phish_recall": 0.9997,
+      "benign_acc": 0.1662,
+      "n": 34354
+    },
+    {
+      "family": "typo",
+      "depth": 1,
+      "identity": "altering",
+      "accuracy": 0.9983,
+      "f1": 0.9979,
+      "phish_recall": 0.9961,
+      "benign_acc": 0.9999,
+      "n": 34354
+    },
+    {
+      "family": "typo",
+      "depth": 2,
+      "identity": "altering",
+      "accuracy": 0.9982,
+      "f1": 0.9978,
+      "phish_recall": 0.996,
+      "benign_acc": 0.9998,
+      "n": 34354
+    },
+    {
+      "family": "typo",
+      "depth": 3,
+      "identity": "altering",
+      "accuracy": 0.998,
+      "f1": 0.9975,
+      "phish_recall": 0.9962,
+      "benign_acc": 0.9992,
+      "n": 34354
+    },
+    {
+      "family": "tldswap",
+      "depth": 1,
+      "identity": "altering",
+      "accuracy": 0.9983,
+      "f1": 0.9979,
+      "phish_recall": 0.9957,
+      "benign_acc": 1.0,
+      "n": 34354
+    },
+    {
+      "family": "tldswap",
+      "depth": 2,
+      "identity": "altering",
+      "accuracy": 0.9964,
+      "f1": 0.9956,
+      "phish_recall": 0.996,
+      "benign_acc": 0.9967,
+      "n": 34354
+    },
+    {
+      "family": "tldswap",
+      "depth": 3,
+      "identity": "altering",
+      "accuracy": 0.9443,
+      "f1": 0.9362,
+      "phish_recall": 0.9972,
+      "benign_acc": 0.9075,
+      "n": 34354
+    },
+    {
+      "family": "homoglyph",
+      "depth": 1,
+      "identity": "altering",
+      "accuracy": 0.6427,
+      "f1": 0.6964,
+      "phish_recall": 0.9991,
+      "benign_acc": 0.3949,
+      "n": 34354
+    },
+    {
+      "family": "homoglyph",
+      "depth": 2,
+      "identity": "altering",
+      "accuracy": 0.5055,
+      "f1": 0.6238,
+      "phish_recall": 0.9997,
+      "benign_acc": 0.162,
+      "n": 34354
+    },
+    {
+      "family": "homoglyph",
+      "depth": 3,
+      "identity": "altering",
+      "accuracy": 0.4687,
+      "f1": 0.6068,
+      "phish_recall": 0.9998,
+      "benign_acc": 0.0995,
+      "n": 34354
+    },
+    {
+      "family": "template",
+      "depth": 1,
+      "identity": "preserving",
+      "accuracy": 0.7433,
+      "f1": 0.5444,
+      "phish_recall": 0.374,
+      "benign_acc": 1.0,
+      "n": 34354
+    }
+  ],
+  "device": "NVIDIA GeForce RTX 3050 Laptop GPU"
+}

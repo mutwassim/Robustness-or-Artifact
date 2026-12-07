@@ -1,0 +1,179 @@
+{
+  "experiment": "04_etld1",
+  "generated": "2026-12-07 14:19:28",
+  "registered_domain_source": "Public Suffix List file psl.dat (ICANN only)",
+  "unique_registered_domains": 175509,
+  "host_split_overlap": {
+    "train_val": 1299,
+    "train_test": 1361,
+    "val_test": 674,
+    "test_urls_with_regdom_seen_in_train": 7667,
+    "base_paper_reported": {
+      "train_val": 1359,
+      "train_test": 1387,
+      "val_test": 700
+    }
+  },
+  "host_disjoint": {
+    "split_sizes": [
+      164901,
+      34354
+    ],
+    "hard_phishing_n": 145,
+    "models": {
+      "Template rule": {
+        "accuracy": 0.9958,
+        "f1": 0.9948,
+        "phish_recall": 0.9897,
+        "benign_acc": 1.0,
+        "n": 34354,
+        "accuracy_ci": [
+          0.9951,
+          0.9964
+        ],
+        "f1_ci": [
+          0.994,
+          0.9956
+        ]
+      },
+      "LR original URL": {
+        "accuracy": 0.9957,
+        "f1": 0.9947,
+        "phish_recall": 0.9895,
+        "benign_acc": 1.0,
+        "n": 34354,
+        "auroc": 0.9988,
+        "accuracy_ci": [
+          0.995,
+          0.9964
+        ],
+        "f1_ci": [
+          0.9939,
+          0.9956
+        ],
+        "auroc_ci": [
+          0.9984,
+          0.9992
+        ],
+        "hard_phish_recall": 0.2966,
+        "hard_phish_recall_ci": [
+          0.2282,
+          0.3754
+        ],
+        "template_attack_phish_recall": 0.1759
+      },
+      "LR host-only": {
+        "accuracy": 0.8647,
+        "f1": 0.8147,
+        "phish_recall": 0.7254,
+        "benign_acc": 0.9615,
+        "n": 34354,
+        "auroc": 0.916,
+        "accuracy_ci": [
+          0.8609,
+          0.8681
+        ],
+        "f1_ci": [
+          0.8093,
+          0.8199
+        ],
+        "auroc_ci": [
+          0.9129,
+          0.9192
+        ],
+        "hard_phish_recall": 0.6966,
+        "hard_phish_recall_ci": [
+          0.6174,
+          0.7655
+        ],
+        "template_attack_phish_recall": 0.7254
+      }
+    },
+    "mcnemar_rule_vs_lr_original": {
+      "a_right_b_wrong": 46,
+      "a_wrong_b_right": 43,
+      "p_value": 0.8322577540225791
+    }
+  },
+  "registered_domain_disjoint": {
+    "split_sizes": [
+      166252,
+      36450
+    ],
+    "hard_phishing_n": 167,
+    "models": {
+      "Template rule": {
+        "accuracy": 0.9954,
+        "f1": 0.9948,
+        "phish_recall": 0.9896,
+        "benign_acc": 1.0,
+        "n": 36450,
+        "accuracy_ci": [
+          0.9948,
+          0.9961
+        ],
+        "f1_ci": [
+          0.9941,
+          0.9956
+        ]
+      },
+      "LR original URL": {
+        "accuracy": 0.9938,
+        "f1": 0.993,
+        "phish_recall": 0.986,
+        "benign_acc": 1.0,
+        "n": 36450,
+        "auroc": 0.9983,
+        "accuracy_ci": [
+          0.9929,
+          0.9946
+        ],
+        "f1_ci": [
+          0.992,
+          0.9939
+        ],
+        "auroc_ci": [
+          0.9978,
+          0.9988
+        ],
+        "hard_phish_recall": 0.2395,
+        "hard_phish_recall_ci": [
+          0.1811,
+          0.3096
+        ],
+        "template_attack_phish_recall": 0.0867
+      },
+      "LR host-only": {
+        "accuracy": 0.84,
+        "f1": 0.7907,
+        "phish_recall": 0.6839,
+        "benign_acc": 0.9637,
+        "n": 36450,
+        "auroc": 0.9153,
+        "accuracy_ci": [
+          0.8364,
+          0.844
+        ],
+        "f1_ci": [
+          0.7855,
+          0.7961
+        ],
+        "auroc_ci": [
+          0.9123,
+          0.9185
+        ],
+        "hard_phish_recall": 0.6826,
+        "hard_phish_recall_ci": [
+          0.6086,
+          0.7484
+        ],
+        "template_attack_phish_recall": 0.6839
+      }
+    },
+    "mcnemar_rule_vs_lr_original": {
+      "a_right_b_wrong": 98,
+      "a_wrong_b_right": 40,
+      "p_value": 8.536575781113884e-07
+    }
+  }
+}

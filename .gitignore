@@ -24,3 +24,7 @@ bert_out/
 .DS_Store
 Thumbs.db
 *.log
+
+# External evaluation data (experiments/collect_external.py) and BERT checkpoints
+data/external/
+experiments/bert_out/

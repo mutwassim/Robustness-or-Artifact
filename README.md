@@ -21,6 +21,7 @@ This repository also packages the reproduced **character TF-IDF + Logistic Regre
 - [Key findings](#key-findings)
 - [Reproduction of the original paper](#reproduction-of-the-original-paper)
 - [Method](#method)
+- [Reproduce the results](#reproduce-the-results)
 - [Web application](#web-application)
 - [Run locally](#run-locally)
 - [Tests and CI/CD](#tests-and-cicd)
@@ -54,7 +55,7 @@ https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset
 | # | Finding | Evidence |
 |---|---------|----------|
 | 1 | The benign class is a single template | 100% of safe URLs match `https://www.domain.tld` with no path, vs 1.03% of phishing URLs |
-| 2 | A trivial rule matches the published models | Regex rule: **0.9958** accuracy, vs Logistic Regression 0.9957 and XGBoost 0.9972 |
+| 2 | A trivial rule nearly matches the published models | Regex rule: **0.9958** accuracy vs Logistic Regression 0.9957 (McNemar p = 0.83, no difference) and XGBoost 0.9971 (p = 1.1 × 10⁻⁵: XGBoost is better, by 0.13 points) |
 | 3 | Models mostly learned the template | The original model catches only **29.7%** of phishing URLs that look like the template |
 | 4 | Real URL-only signal is much weaker | Template-neutral model: **0.8647** accuracy, 0.9159 AUROC |
 | 5 | Apparent robustness is blindness to lookalikes | Under TLD-swap and typo attacks, lookalike domains of safe sites are accepted as safe 100% of the time |
@@ -62,7 +63,12 @@ https://archive.ics.uci.edu/dataset/967/phiusiil+phishing+url+dataset
 | 7 | A real evasion attack is hidden | Moving phishing domains to `.com/.net/.org/.co` lowers template-neutral phishing recall from 0.7254 to 0.6142 |
 | 8 | Typosquatting goes undetected | Typo variants of legitimate domains are accepted as safe by both models |
 
-All numbers come from our own experiments with Logistic Regression on a host-disjoint test split (n = 34,354). Confidence intervals and results for more models are in progress.
+| 9 | The rule and Logistic Regression are statistically indistinguishable; XGBoost adds little | LR: 46 vs 43 discordant pairs, p = 0.83, and 0.9958 ± 0.0002 for both over 5 seeds. XGBoost beats the rule on 74 vs 29 URLs, yet still misses 49% of template-like phishing (recall 0.51 [0.43, 0.59], n = 145) |
+| 10 | **Template mimicry defeats the model (new attack)** | Rewriting phishing URLs as `https://www.<same host>` drops phishing recall from 0.9895 to **0.1759**: 82% evade without changing the domain. The template-neutral model is unaffected (0.7254) |
+| 11 | Host-disjoint splits still leak registered domains | 7,667 of 34,354 test URLs share a registered domain with training. On a registered-domain-disjoint split the rule beats the model (0.9954 vs 0.9938, McNemar p = 8.5 × 10⁻⁷) and template mimicry lets 91% of phishing through |
+| 12 | A page feature leaks the label too | `URLSimilarityIndex` = 100 for 100% of safe vs 0.78% of phishing rows; that single comparison scores 0.9967 accuracy |
+
+All numbers come from `experiments/` on the host-disjoint test split (n = 34,354), with bootstrap 95% CIs and 5 seeds; full tables in [`results/REPORT.md`](results/REPORT.md). XGBoost, BERT and the external debiased set are run with the same scripts (see [Reproduce the results](#reproduce-the-results)).
 
 ---
 
@@ -89,6 +95,29 @@ Our subdomain-attack results (0.469 / 0.414 / 0.410 at depths 1–3) also reprod
 
 ---
 
+## Reproduce the results
+
+Every number in the paper and in the web app's **Research results** tab is produced by the scripts in [`experiments/`](experiments/README.md) and stored in `results/*.json`:
+
+```powershell
+python -m pip install -r experiments/requirements.txt
+python experiments/run_all.py     # audit, clean results with CIs, attacks, eTLD+1 check, report (~10 min)
+```
+
+| Script | What it produces |
+| --- | --- |
+| `01_audit.py` | Benign/phishing structure, template rule, single-feature leakage |
+| `02_clean.py` | Rule vs. models, bootstrap CIs, McNemar, Wilson CI, 5 seeds |
+| `03_attacks.py` | Per-class robustness for every attack family and depth, plus template mimicry |
+| `04_etld1.py` | Registered-domain leakage and a registered-domain-disjoint split |
+| `05_external.py` | External debiased test set (after `collect_external.py`); all six attack families |
+| `06_bert.py` | BERT-base per-class robustness (GPU) |
+| `make_report.py` | `results/REPORT.md` (paper tables) and `frontend/public/results.json` (web app) |
+
+The attack operators live in `backend/attacks.py` and are shared by the experiments and the API, so the web app's Attack playground applies exactly the mutations behind the tables. CI re-computes the headline numbers on every push (`experiments/check_reproduction.py`) and fails if any of them drift.
+
+---
+
 ## Web application
 
 The deployed model is the **original-URL Logistic Regression** from the analysis, retrained by `backend/train_model.py` with exactly the notebook's preprocessing and split. It reproduces the notebook's test results exactly.
@@ -100,6 +129,13 @@ The deployed model is the **original-URL Logistic Regression** from the analysis
 | Artifact | `backend/models/model_bundle.joblib` (6.2 MB) |
 | Output | `Legitimate` / `Phishing` + phishing probability |
 | Test results | Accuracy 0.9957 · F1 0.9947 · AUROC 0.9988 |
+| Second model | Template-neutral host-only LR (`host_only_bundle.joblib`): accuracy 0.8647 · F1 0.8147 · AUROC 0.916 |
+
+The interface has three tabs:
+
+- **Check a URL**: both models' verdicts for any URL.
+- **Attack playground**: apply any attack from the paper (subdomain, typo, TLD swap, homoglyph, padding, path, template mimicry) at depth 1–3 and see whether each model's verdict changes. Try the preset *Phishing URL + template mimicry*.
+- **Research results**: the paper's key numbers, read from `results.json`. This tab also works on the static GitHub Pages site.
 
 ### Architecture
 
@@ -160,6 +196,29 @@ ng serve --open --proxy-config proxy.conf.json
 
 Open http://localhost:4200, paste a URL or click an example, and select **Run local prediction**.
 
+### Run with Docker Compose
+
+Requires Docker Desktop (running). From the project root:
+
+```powershell
+docker compose up --build        # build both images and start them
+docker compose up -d             # or start in the background
+docker compose ps                # both containers should show Up / healthy
+docker compose down              # stop and remove the containers
+```
+
+Open http://localhost:4200. Nginx serves the built Angular app and forwards `/api/*` to the Flask container (`backend:5000`), the same contract as `proxy.conf.json` in local development. The Flask API is also published at http://localhost:5000/health.
+
+| File | Purpose |
+| --- | --- |
+| `backend/Dockerfile` | Python 3.11 image with pinned requirements, `app.py`, `url_utils.py` and the model bundle |
+| `frontend/Dockerfile` | Multi-stage: Node 26 builds Angular, Nginx serves it |
+| `frontend/nginx.conf` | Serves the app and proxies `/api/` to the backend |
+| `compose.yaml` | Runs both services; the frontend starts once the backend health check passes |
+| `*/.dockerignore` | Keeps `node_modules`, `venv`, caches, tests and Git metadata out of the build context |
+
+The full dataset (`data/`) is never copied into an image; only the trained model bundle is.
+
 ### Running the research analysis
 
 Open `phishing_xgboost_bert.ipynb` (Google Colab recommended, GPU for BERT) and run all cells. Requirements: Python 3.9+, about 8 GB RAM, and:
@@ -196,7 +255,7 @@ python backend\test_api.py             # live API request (Flask must be running
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| `ci.yml` – Full-stack CI | Push / pull request to `main`, manual | Python 3.11: install pinned requirements, run all backend tests. Node 26: `npm ci`, Angular build, upload build artifact |
+| `ci.yml` – Full-stack CI | Push / pull request to `main`, manual | Python 3.11: install pinned requirements, run all backend tests. Node 26: `npm ci`, Angular build, upload build artifact. Docker: `docker compose build`, start the stack, and smoke-test the UI, `/api/health` and `/api/predict` through the Nginx proxy |
 | `pages.yml` – Deploy to GitHub Pages | Push to `main`, manual | Build Angular with `--base-href /Robustness-or-Artifact/` and deploy to GitHub Pages |
 
 ---
@@ -205,8 +264,9 @@ python backend\test_api.py             # live API request (Flask must be running
 
 | Method | Path | Body | Response |
 | --- | --- | --- | --- |
-| GET | `/health` | none | `status`, `features`, `task`, `model_version` |
-| POST | `/predict` | `{"URL": "https://..."}` | `prediction`, `is_phishing`, `phishing_probability`, `probabilities` [Legitimate, Phishing], `disclaimer` |
+| GET | `/health` | none | `status`, `features`, `task`, `model_version`, `models`, `attack_families` |
+| POST | `/predict` | `{"URL": "https://..."}` | `prediction`, `is_phishing`, `phishing_probability`, `probabilities` [Legitimate, Phishing], `models` (both models' verdicts), `disclaimer` |
+| POST | `/attack` | `{"URL": "...", "family": "template", "depth": 1, "seed": 1337}` | `original` and `mutated` URL with both models' verdicts, `identity` (preserving / altering), `note` |
 
 Invalid input (not JSON, missing or extra keys, empty URL, URL over 2,048 characters) returns **HTTP 400** with an error message.
 
@@ -226,15 +286,19 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:5000/predict `
 ├── backend/
 │   ├── app.py                  # Flask API (/health, /predict)
 │   ├── url_utils.py            # URL normalisation used in training and inference
+│   ├── attacks.py              # Attack operators shared by experiments/ and the API
 │   ├── train_model.py          # Retrains and saves the model bundle
 │   ├── make_payload.py         # Builds test_payload.json from sample_inputs.csv
 │   ├── test_pipeline.py        # Direct inference check
 │   ├── test_api.py             # Live API check
 │   ├── test_payload.json
 │   ├── requirements.txt
-│   ├── models/model_bundle.joblib
+│   ├── models/model_bundle.joblib        # original-URL model
+│   ├── models/host_only_bundle.joblib    # template-neutral model
 │   └── tests/                  # pytest suite (API + structure)
-├── frontend/                   # Angular app (URL form, prediction service, dev proxy)
+├── experiments/                # Scripts that produce every result (see experiments/README.md)
+├── results/                    # *.json results + REPORT.md (paper tables)
+├── frontend/                   # Angular app: URL check, attack playground, research results
 ├── data/sample_inputs.csv      # Non-sensitive example URLs
 ├── docs/                       # Environment record and model inventory
 ├── .github/workflows/          # ci.yml, pages.yml
@@ -254,12 +318,14 @@ The full dataset is downloaded with `ucimlrepo` and is not stored in the reposit
 - [x] Template-neutral evaluation and hard-phishing subset
 - [x] Per-class attack analysis (Logistic Regression)
 - [x] Package the model as a Flask API with an Angular interface, CI and GitHub Pages
-- [ ] Per-class analysis for XGBoost (and BERT if GPU time allows)
-- [ ] Bootstrap confidence intervals, McNemar tests and multiple seeds
-- [ ] Registered-domain (eTLD+1) disjoint split check
-- [ ] Debiased benign URL set with realistic paths and subdomains
-- [ ] Re-run all six attack families on the debiased set
-- [ ] Split the analysis into separate notebooks
+- [x] Bootstrap confidence intervals, McNemar tests and multiple seeds
+- [x] Registered-domain (eTLD+1) disjoint split check
+- [x] Template-mimicry attack and single-feature leakage audit
+- [x] Experiments as scripts with JSON results, shared attack code, CI reproduction check
+- [x] Web app: both models, attack playground, research results tab
+- [ ] Per-class analysis for XGBoost (`--models lr xgb`) and BERT (`06_bert.py`, GPU): scripts ready
+- [ ] Debiased benign URL set with realistic paths and subdomains (`collect_external.py`: script ready)
+- [ ] Re-run all six attack families on the debiased set (`05_external.py`: script ready)
 - [ ] Paper, preprint and submission
 
 ---
@@ -271,7 +337,7 @@ The full dataset is downloaded with `ucimlrepo` and is not stored in the reposit
 - The hard-phishing subset is small (n = 145).
 - For TLD-swap, typo and homoglyph attacks, a "benign" label on a modified safe URL is not well defined; we read those results as acceptance of lookalike domains.
 - Attack operators are our own implementation of the paper's description.
-- Current results use one split and one model; validation is in progress.
+- Statistical results cover Logistic Regression; XGBoost and BERT runs use the same scripts and are pending.
 
 **Web application**
 - The demo is a **research and teaching prototype, not a security tool**. The deployed model inherits the template bias described above: it misses about 70% of phishing URLs that look like a bare `https://www.` homepage. Do not use it to make real security decisions.

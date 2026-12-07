@@ -1,3 +1,5 @@
+> **Historical snapshot (18 Oct 2026).** Written before the model was exported and the API was built; the "no model artifact" findings no longer apply. Current state: README.md and experiments/README.md.
+
 # Model Inventory & Deployment Readiness Report
 
 **Project:** Robustness or Artifact? (PhiUSIIL Phishing URL Detection)  

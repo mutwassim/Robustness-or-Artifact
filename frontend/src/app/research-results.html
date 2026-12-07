@@ -1,0 +1,143 @@
+<section class="panel" aria-labelledby="findings-title">
+  <div class="panel-intro">
+    <h2 id="findings-title" class="panel-title">Findings</h2>
+    @if (data(); as d) {
+      <p>
+        Every number on this page is read from the result files written by the experiment scripts, the same
+        files the paper’s tables come from. Last generated {{ d.generated }}.
+      </p>
+    }
+  </div>
+
+  @if (error()) {
+    <p class="alert" role="alert">{{ error() }}</p>
+  }
+
+  @if (data(); as d) {
+    <ol class="findings">
+      <li class="finding">
+        <p class="finding-lead">
+          Every safe URL in the dataset has the same shape. {{ pct(d.template_share.benign, 0) }} of safe URLs are a
+          bare <span class="url-inline">https://www.domain.tld</span> homepage, against
+          {{ pct(d.template_share.phishing, 2) }} of phishing URLs.
+        </p>
+      </li>
+      <li class="finding">
+        <p class="finding-lead">
+          A one-line rule that checks only that shape scores {{ pct(d.clean['Template rule'].accuracy, 2) }}, and
+          the reproduced model scores {{ pct(d.clean['LR original URL'].accuracy, 2) }}.
+        </p>
+        <p class="finding-note">
+          The two are statistically indistinguishable (McNemar p = {{ pvalue(d.mcnemar_rule_vs_lr.p_value) }}).
+        </p>
+      </li>
+      @if (templateEvasion(d).length) {
+        <li class="finding">
+          <p class="finding-lead">
+            Rewriting a phishing URL as <span class="url-inline">https://www.</span> plus its own host defeats
+            every model we tested:
+            @for (e of templateEvasion(d); track e.model; let i = $index, n = $count) {
+              <span>{{ i === 0 ? '' : (i === n - 1 ? ' and ' : ', ') }}{{ pct(e.evaded, 0) }} get past {{ e.model }}</span>
+            }.
+          </p>
+          <p class="finding-note">The domain stays the same, so these URLs are still phishing.</p>
+        </li>
+      }
+      <li class="finding">
+        <p class="finding-lead">
+          Hide the template and accuracy falls to {{ pct(d.clean['LR host-only'].accuracy) }}. That is the real
+          signal in the URLs.
+        </p>
+        <p class="finding-note">
+          The template-neutral model catches {{ pct(d.clean['LR host-only'].hard_phish_recall, 0) }} of phishing
+          URLs that look like homepages (n = {{ d.hard_phishing_n }}); the reproduced model catches
+          {{ pct(d.clean['LR original URL'].hard_phish_recall, 0) }}.
+        </p>
+      </li>
+      @if (d.registered_domain_disjoint; as rd) {
+        <li class="finding">
+          <p class="finding-lead">
+            {{ d.shared_registered_domains_test_urls.toLocaleString() }} test URLs share a registered domain with
+            the training data. Remove that overlap and the rule beats the trained model,
+            {{ pct(rd['Template rule'].accuracy, 2) }} to {{ pct(rd['LR original URL'].accuracy, 2) }}.
+          </p>
+          <p class="finding-note">McNemar p = {{ pvalue(d.registered_domain_mcnemar.p_value) }}.</p>
+        </li>
+      }
+      <li class="finding">
+        <p class="finding-lead">
+          The dataset’s page features leak the label too. <span class="url-inline">URLSimilarityIndex</span> equals
+          100 for {{ pct(d.url_similarity_index.benign_with_value_100, 0) }} of safe pages and
+          {{ pct(d.url_similarity_index.phishing_with_value_100, 2) }} of phishing pages.
+        </p>
+      </li>
+    </ol>
+
+    <h3 class="section-title">Accuracy on the test set</h3>
+    <div class="table-scroll">
+      <table class="data">
+        <thead>
+          <tr>
+            <th scope="col">Model</th>
+            <th scope="col">Accuracy</th>
+            <th scope="col">Phishing caught</th>
+            <th scope="col">Safe kept safe</th>
+            <th scope="col">Homepage-like phishing caught</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (name of ['Template rule', 'LR original URL', 'LR host-only']; track name) {
+            <tr>
+              <th scope="row">{{ name === 'Template rule' ? 'One-line rule' : displayModel(name) }}</th>
+              <td>{{ pct(d.clean[name].accuracy, 2) }}<span class="ci">{{ ci(d.clean[name].accuracy_ci) }}</span></td>
+              <td>{{ pct(d.clean[name].phish_recall) }}</td>
+              <td>{{ pct(d.clean[name].benign_acc) }}</td>
+              <td>{{ pct(d.clean[name].hard_phish_recall) }}<span class="ci">{{ ci(d.clean[name].hard_phish_recall_ci) }}</span></td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="table-note">Ranges are 95% confidence intervals.</p>
+
+    <h3 class="section-title">What each attack does to each class</h3>
+    <p class="section-lede">
+      A falling <span class="key key-phish">phishing caught</span> line means phishing gets through. A falling
+      <span class="key key-safe">safe kept safe</span> line means false alarms, or, for attacks that change the
+      domain, look-alike sites being accepted.
+    </p>
+    <div class="table-scroll">
+      <table class="data attacks">
+        <thead>
+          <tr>
+            <th scope="col">Attack</th>
+            <th scope="col">Strength</th>
+            @for (m of modelNames(d); track m) {
+              <th scope="col">{{ displayModel(m) }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of d.attacks; track r.family + r.depth) {
+            <tr [class.highlight]="r.family === 'template'">
+              <th scope="row">{{ attackName(r.family) }}</th>
+              <td class="num">{{ r.depth || '' }}</td>
+              @for (m of modelNames(d); track m) {
+                <td>
+                  <span class="pair">
+                    <span class="bar bar-phish" [style.--v]="r[m].phish_recall"></span>
+                    <span class="pair-val">{{ pct(r[m].phish_recall, 0) }}</span>
+                  </span>
+                  <span class="pair">
+                    <span class="bar bar-safe" [style.--v]="r[m].benign_acc"></span>
+                    <span class="pair-val">{{ pct(r[m].benign_acc, 0) }}</span>
+                  </span>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

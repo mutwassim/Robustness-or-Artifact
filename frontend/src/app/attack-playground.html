@@ -1,0 +1,92 @@
+<section class="panel" aria-labelledby="attack-title">
+  <div class="panel-intro">
+    <h2 id="attack-title" class="panel-title">Attack a URL</h2>
+    <p>
+      Apply one of the paper’s URL attacks and see whether each model changes its mind. The rewrite uses the
+      same code that produced the published results.
+    </p>
+  </div>
+
+  <div class="presets">
+    @for (p of presets; track p.label) {
+      <button type="button" class="text-button" (click)="usePreset(p)">{{ p.label }}</button>
+    }
+  </div>
+
+  <form class="attack-form" (ngSubmit)="run()">
+    <label class="url-field attack-url">
+      <span class="field-label">URL</span>
+      <input class="url-input" name="url" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+             maxlength="2048" [(ngModel)]="url" />
+    </label>
+    <label class="select-field">
+      <span class="field-label">Attack</span>
+      <select name="family" [(ngModel)]="family">
+        @for (f of families; track f.value) {
+          <option [value]="f.value">{{ f.label }}</option>
+        }
+      </select>
+    </label>
+    <fieldset class="depth" [disabled]="!usesDepth()">
+      <legend class="field-label">Strength</legend>
+      @for (d of [1, 2, 3]; track d) {
+        <label class="depth-option">
+          <input type="radio" name="depth" [value]="d" [(ngModel)]="depth" />
+          <span>{{ d }}</span>
+        </label>
+      }
+    </fieldset>
+    <label class="select-field seed">
+      <span class="field-label">Seed</span>
+      <input name="seed" type="number" [(ngModel)]="seed" />
+    </label>
+    <button type="submit" class="button" [disabled]="loading() || disabled()">
+      {{ loading() ? 'Running…' : 'Run attack' }}
+    </button>
+  </form>
+
+  @if (error()) {
+    <p class="alert" role="alert">{{ error() }}</p>
+  }
+
+  @if (result(); as r) {
+    <div class="attack-result" aria-live="polite">
+      @if (diff(); as d) {
+        <div class="url-diff">
+          <p class="diff-line">
+            <span class="diff-label">Before</span>
+            <code class="diff-url">@for (s of d.before; track $index) {<span [class]="'seg-' + s.kind">{{ s.text }}</span>}</code>
+          </p>
+          <p class="diff-line">
+            <span class="diff-label">After</span>
+            <code class="diff-url">@for (s of d.after; track $index) {<span [class]="'seg-' + s.kind">{{ s.text }}</span>}</code>
+          </p>
+        </div>
+      }
+      <p class="attack-note">{{ r.note }}</p>
+
+      <table class="compare">
+        <caption class="visually-hidden">Verdicts before and after the attack</caption>
+        <thead>
+          <tr><th scope="col">Model</th><th scope="col">Before</th><th scope="col">After</th></tr>
+        </thead>
+        <tbody>
+          @for (key of keys(r); track key) {
+            <tr [class.changed]="flipped(r, key)">
+              <th scope="row">{{ modelName(key) }}</th>
+              <td [class.is-phish]="r.original.models[key].is_phishing" [class.is-safe]="!r.original.models[key].is_phishing">
+                <span class="cell-word">{{ r.original.models[key].prediction }}</span>
+                <span class="cell-prob">{{ pct(r.original.models[key].phishing_probability) }}</span>
+              </td>
+              <td [class.is-phish]="r.mutated.models[key].is_phishing" [class.is-safe]="!r.mutated.models[key].is_phishing">
+                <span class="cell-word">{{ r.mutated.models[key].prediction }}</span>
+                <span class="cell-prob">{{ pct(r.mutated.models[key].phishing_probability) }}</span>
+                @if (flipped(r, key)) { <span class="changed-mark">Verdict changed</span> }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

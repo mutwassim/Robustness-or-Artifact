@@ -1,0 +1,161 @@
+{
+  "experiment": "01_audit",
+  "generated": "2026-12-07 14:11:35",
+  "rows_raw": 235795,
+  "rows_dedup": 235358,
+  "phishing_share": 0.427,
+  "structure": {
+    "template_https_www_no_path": {
+      "benign": 1.0,
+      "phishing": 0.0103
+    },
+    "https_scheme": {
+      "benign": 1.0,
+      "phishing": 0.4863
+    },
+    "has_path_or_query": {
+      "benign": 0.0,
+      "phishing": 0.2834
+    },
+    "starts_with_www": {
+      "benign": 1.0,
+      "phishing": 0.4151
+    },
+    "real_subdomain_icann_plus_private_suffixes": {
+      "benign": 0.0284,
+      "phishing": 0.3406
+    },
+    "real_subdomain_icann_suffixes": {
+      "benign": 0.029,
+      "phishing": 0.5434
+    }
+  },
+  "host_labels_after_www_removed": {
+    "2": {
+      "benign": 0.8518,
+      "phishing": 0.4274
+    },
+    "3": {
+      "benign": 0.1352,
+      "phishing": 0.4304
+    },
+    "4": {
+      "benign": 0.0125,
+      "phishing": 0.1137
+    },
+    "5": {
+      "benign": 0.0004,
+      "phishing": 0.0285
+    }
+  },
+  "registered_domain_source": "Public Suffix List file psl.dat (ICANN only)",
+  "rule_baseline_test": {
+    "accuracy": 0.9958,
+    "f1": 0.9948,
+    "phish_recall": 0.9897,
+    "benign_acc": 1.0,
+    "n": 34354,
+    "accuracy_ci": [
+      0.9951,
+      0.9964
+    ],
+    "f1_ci": [
+      0.994,
+      0.9956
+    ]
+  },
+  "feature_leakage": {
+    "n_features": 50,
+    "n_auroc_ge_0.99": 2,
+    "n_auroc_ge_0.95": 7,
+    "n_auroc_ge_0.90": 7,
+    "top_features": [
+      {
+        "feature": "URLSimilarityIndex",
+        "auroc": 0.9961,
+        "direction": "lower = phishing"
+      },
+      {
+        "feature": "LineOfCode",
+        "auroc": 0.9903,
+        "direction": "lower = phishing"
+      },
+      {
+        "feature": "NoOfExternalRef",
+        "auroc": 0.988,
+        "direction": "lower = phishing"
+      },
+      {
+        "feature": "NoOfImage",
+        "auroc": 0.9796,
+        "direction": "lower = phishing"
+      },
+      {
+        "feature": "NoOfSelfRef",
+        "auroc": 0.9725,
+        "direction": "lower = phishing"
+      },
+      {
+        "feature": "NoOfJS",
+        "auroc": 0.9708,
+        "direction": "lower = phishing"
+      },
+      {
+        "feature": "NoOfCSS",
+        "auroc": 0.9576,
+        "direction": "lower = phishing"
+      },
+      {
+        "feature": "HasSocialNet",
+        "auroc": 0.8947,
+        "direction": "lower = phishing"
+      },
+      {
+        "feature": "HasCopyrightInfo",
+        "auroc": 0.8755,
+        "direction": "lower = phishing"
+      },
+      {
+        "feature": "HasDescription",
+        "auroc": 0.8462,
+        "direction": "lower = phishing"
+      },
+      {
+        "feature": "NoOfOtherSpecialCharsInURL",
+        "auroc": 0.8238,
+        "direction": "higher = phishing"
+      },
+      {
+        "feature": "LargestLineLength",
+        "auroc": 0.8163,
+        "direction": "lower = phishing"
+      },
+      {
+        "feature": "SpacialCharRatioInURL",
+        "auroc": 0.8076,
+        "direction": "higher = phishing"
+      },
+      {
+        "feature": "DomainTitleMatchScore",
+        "auroc": 0.7923,
+        "direction": "lower = phishing"
+      },
+      {
+        "feature": "HasSubmitButton",
+        "auroc": 0.788,
+        "direction": "lower = phishing"
+      }
+    ],
+    "url_similarity_index_rule": {
+      "rule": "phishing if URLSimilarityIndex < 100",
+      "benign_with_value_100": 1.0,
+      "phishing_with_value_100": 0.0078,
+      "accuracy": 0.9967,
+      "f1": 0.9961,
+      "phish_recall": 0.9922,
+      "benign_acc": 1.0,
+      "n": 235795
+    },
+    "note": "Computed on all raw rows; AUROC of each feature alone, no model."
+  }
+}
